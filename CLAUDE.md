@@ -46,3 +46,19 @@ El repositorio es **público**: no subas datos personales de David (salud, famil
 - `npx tsc --noEmit -p .` y `npx next build`; Worker: `npx wrangler deploy --dry-run`.
 - Capturas con Playwright sirviendo `out/` (URLs con `.html`) a 390×844 y 1280×900, también en modo oscuro.
 - Commits con autor `David Cueva <davidcueva.dico@gmail.com>`.
+
+## Cómo trabajar con David (lo que ha pedido a lo largo del proyecto)
+- Responde en español, corto y sin jerga; explica el porqué en una frase. Termina siempre con commit y push a `main` (autor David Cueva) y dile qué cambió y qué no pudiste probar.
+- Revisa la interfaz tú antes de publicar (capturas con Playwright en móvil 390 px y escritorio 1280 px, claro y oscuro). No quiere señalar errores de diseño.
+- La IA nunca cambia nada sola: propone y la persona aplica (casillas + «Aplicar»). La semana tipo es solo un modelo; la IA no debe decir que no puede tocar el horario.
+- No subas datos personales de David al repositorio (es público). Para tocar sus datos reales usa el conector de Cloudflare D1 (`d1_database_query`, base `relaxmental-db`) y antes guarda una copia (p. ej. `perfil/plantillaRespaldo`) si vas a cambiar algo importante; pregunta antes de borrar o reescribir.
+- Pruebas: en el directorio de trabajo temporal (scratchpad) hay scripts de Playwright con la API simulada (`/api/*` con datos de ejemplo, reloj fijo con `page.clock`); para el Worker se copia `worker/index.ts` a un archivo temporal que exporta `tickUser`, se empaqueta con esbuild y se borra después. Si falta, se recrea.
+- `npx next build` a veces se para a mitad avisando de una vulnerabilidad: reintenta el mismo comando (ya se actualizó Next a 16.4.6).
+- Para gastar menos créditos: un chat nuevo por tema; este archivo es el contexto.
+
+## Estado actual (versión 11.9) y pendientes
+- Última entrega: el resumen de la semana se guarda («Guardar para mi semana») y sale en el Planner al planear la semana siguiente (`ResumenGuardado`).
+- Pendiente de David (confirmar con la app real): que «Pregúntale a la IA» proponga bien los cambios y reparta las metas con Claude de verdad; que el aviso de buenos días llegue por la mañana; repasar las descripciones de su semana tipo (varias eran de nombres viejos).
+- Ideas ofrecidas y no pedidas: mapa de notas en móvil (pellizcar), enlaces `[[ ]]` entre notas, importar Google Calendar, enlazar el desayuno con el hábito de la vitamina D.
+- Si se abre a más gente: lo que falta es el login (Cloudflare Access sirve para equipos pequeños, no para registro público; gratis hasta unas 50 personas). Plan: cambiar solo el login por Supabase Auth u otro (la verificación del JWT está concentrada en `worker/index.ts`), mantener Worker + D1, y atender: hora de Berlín fija (`berlinNow`), coste de la IA por usuario (una sola clave `ANTHROPIC_API_KEY`), RGPD y términos, pagos.
+- Mapa de notas portable: existe un `.md` aparte con el componente suelto (`GrafoNotas`); la versión de la app es `components/MapaNotas.tsx`.
