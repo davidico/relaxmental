@@ -20,6 +20,8 @@ import { sendPush, vapid, type Sub } from "./push";
 import { aCompromisos, conclusiones, horasMetas, sesionesMetas, diasPendientes, tiposDe, palabrasClave, notasDelTema, responderNotas, propuestasDiario, responder, resumenSemana, leerHorario, textoNotas, planDay, preguntas, reescribirReglas, reglasDeTipo, resumenDias, title, transcribe, type AI } from "./ai";
 
 const APP = "https://relaxmental.davidcueva-dico.workers.dev";
+/** El conector para Claude (worker/mcp.ts, se publica aparte con wrangler.mcp.jsonc) */
+const MCP = "https://relaxmental-mcp.davidcueva-dico.workers.dev";
 
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
@@ -418,6 +420,28 @@ async function api(req: Request, envBase: Env, url: URL): Promise<Response> {
   if (url.pathname === "/api/push/test" && req.method === "POST") {
     const { sent } = await notifyUser(env, email, { title: "¡Avisos activados!", body: "Te avisaré al empezar cada bloque de tu día.", tag: "test", url: "/hoy" });
     return json({ ok: true, sent });
+  }
+
+  /* ---- Conectar con Claude: la clave personal del conector (worker/mcp.ts). Solo se guarda su SHA-256 ---- */
+  if (url.pathname === "/api/claude/clave") {
+    if (req.method === "GET") {
+      const { results } = await env.DB.prepare("SELECT created_at FROM claves WHERE user_email = ?").bind(email).all<{ created_at: string }>();
+      return json({ activa: !!results[0], creada: results[0]?.created_at ?? null });
+    }
+    if (req.method === "POST") {
+      const clave = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      const hash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clave)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM claves WHERE user_email = ?").bind(email),
+        env.DB.prepare("INSERT INTO claves (hash, user_email) VALUES (?, ?)").bind(hash, email),
+      ]);
+      return json({ enlace: `${MCP}/mcp/${clave}` });
+    }
+    if (req.method === "DELETE") {
+      await env.DB.prepare("DELETE FROM claves WHERE user_email = ?").bind(email).run();
+      return json({ ok: true });
+    }
+    return json({ error: "method" }, 405);
   }
 
   if (url.pathname === "/api/data" && req.method === "GET") {

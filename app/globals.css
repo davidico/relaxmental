@@ -2721,3 +2721,15 @@ textarea.st-desc::placeholder{color:var(--muted);opacity:.7}
 .rs-guardado summary{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--ink);cursor:pointer}
 .rs-guardado summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .rs-guardado .rs-txt{margin:var(--e2) 0 0}
+
+/* Conectar con Claude (Perfil › Conectar con Claude) */
+.cc-card{display:flex;flex-direction:column;gap:var(--e3);margin-bottom:var(--e4)}
+.cc-card p{margin:0}
+.cc-t{font-size:16px;font-weight:600;margin:0;color:var(--ink)}
+.cc-nota{color:var(--muted);font-size:14px}
+.cc-enlace{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.5;word-break:break-all;user-select:all;-webkit-user-select:all;background:var(--band);border:1px solid var(--line);border-radius:8px;padding:var(--e3)}
+.cc-enlace:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cc-aviso{color:var(--warn);font-size:14px;font-weight:500}
+.cc-pasos{margin:0 0 var(--e4);padding-left:calc(var(--e4) + 20px);display:flex;flex-direction:column;gap:var(--e3);line-height:1.5}
+.cc-card .row.actions{margin:0;display:flex;gap:var(--e3);flex-wrap:wrap}
+.cc-card .confirm{margin-top:0}

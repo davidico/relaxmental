@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useData } from "@/lib/data";
 import Compromisos from "@/components/Compromisos";
 import Avisos from "@/components/Avisos";
+import ConectarClaude from "@/components/ConectarClaude";
 import ReglasEditor from "@/components/ReglasEditor";
 import { useReglasDeTipo } from "@/components/ReglasDeTipo";
 import Memoria from "@/components/Memoria";
@@ -12,13 +13,14 @@ import SemanaTipo from "@/components/SemanaTipo";
 import RulesQuiz, { hayPreguntasPendientes, type Modo } from "@/components/RulesQuiz";
 import { NOVEDADES, VERSION, VERSION_FECHA } from "@/lib/version";
 
-export type Ver = "cuenta" | "reglas" | "compromisos" | "semana" | "memoria" | "avisos" | "acerca";
+export type Ver = "cuenta" | "reglas" | "compromisos" | "semana" | "memoria" | "avisos" | "claude" | "acerca";
 /** Las pantallas de tu cuenta: cada cosa en la suya (se abren desde el menú de arriba a la derecha) */
 export const PANTALLAS: { ver: Exclude<Ver, "cuenta" | "reglas">; href: string; titulo: string; sub: string }[] = [
   { ver: "memoria", href: "/perfil/memoria", titulo: "Lo que la IA sabe de mí", sub: "Tus reglas (lo que tú le dices) y lo que ha aprendido de ti. Tú decides qué se queda." },
   { ver: "semana", href: "/perfil/semana", titulo: "Mi semana tipo", sub: "Tu semana normal, hecha por ti: qué haces cada día y a qué hora. Es la base de tu horario y de lo que la IA te propone." },
   { ver: "compromisos", href: "/perfil/compromisos", titulo: "Mis compromisos", sub: "Lo que tiene fecha: iglesia, turnos, citas." },
   { ver: "avisos", href: "/perfil/avisos", titulo: "Avisos", sub: "Qué te avisa la app y a qué hora: tu día, tus hábitos y tu diario." },
+  { ver: "claude", href: "/perfil/claude", titulo: "Conectar con Claude", sub: "Para que el chat de Claude (claude.ai) vea y cambie tus tareas, tu día, tus hábitos y tus notas." },
   { ver: "acerca", href: "/perfil/acerca", titulo: "Acerca de", sub: "La versión de la app, sus novedades y cómo funciona la IA." },
 ];
 
@@ -38,6 +40,7 @@ const IA_USOS: { cuando: string; lee: string; da: string }[] = [
   { cuando: "Pides el resumen de tu semana", lee: "tus últimos 14 días, lo que recuerda de ti y tus reglas.", da: "un repaso de la semana, hasta 3 recomendaciones y, si aprendió algo nuevo, lo apunta en su memoria." },
   { cuando: "En tu horario hay una actividad que la app no reconoce por su nombre", lee: "el nombre y la descripción de esa actividad (no tus tareas ni tus notas).", da: "qué tipo de actividad es (despertar, ejercicio, diario…), para ponerle su ícono y su botón. Lo guarda y no vuelve a preguntar por ella." },
   { cuando: "Le preguntas algo en «Pregúntale a la IA» (en Hoy, en el botón + o en el Cerebro: es la misma)", lee: "tu pregunta, todas tus notas del Cerebro (de todas las secciones, también las privadas; si fueran muchísimas, las que más se parecen a lo que preguntas), tu itinerario de hoy, tus últimos 14 días, lo que recuerda de ti, tus reglas y, para organizarte, los momentos de tus próximos días y tus metas y tareas sin hacer.", da: "la respuesta a lo que sea que preguntes: sobre tus notas (con la lista por fechas y esas notas para abrirlas), sobre tu tiempo o cualquier otra cosa. Si le pides que ponga algo en tu semana (con Claude), te propone los cambios en tus metas y tareas —moverlas de día, meterlas dentro de un momento, darles hora o crear una nueva— y en los momentos de tus días —quitar, cambiar o añadir uno, solo ese día; tu semana tipo es solo un modelo— y tú eliges cuáles aplicar: nada cambia hasta que tocas «Aplicar»." },
+  { cuando: "Conectas Mi Semana con Claude (Perfil › Conectar con Claude) y le pides algo en el chat de claude.ai", lee: "lo que haga falta para lo que pides: tu día, tus tareas y metas, tus hábitos, tus notas (también las privadas) y tu perfil. Eso sale hacia Anthropic, como en «Pregúntale a la IA».", da: "los cambios hechos directamente, sin propuesta: crear, cambiar, marcar o borrar. Antes de borrar algo o cambiar tu semana tipo, tus reglas o tus compromisos guarda una copia. Desconectar corta el acceso al momento." },
 ];
 
 export default function PerfilPantalla({ ver }: { ver: Ver }) {
@@ -157,6 +160,8 @@ export default function PerfilPantalla({ ver }: { ver: Ver }) {
       {ver === "compromisos" && <Compromisos />}
 
       {ver === "avisos" && <Avisos />}
+
+      {ver === "claude" && <ConectarClaude />}
 
       {ver === "semana" && <SemanaTipo />}
 

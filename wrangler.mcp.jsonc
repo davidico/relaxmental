@@ -1,0 +1,17 @@
+// Conector de Mi Semana para Claude (servidor MCP): worker/mcp.ts.
+// Va aparte, sin Cloudflare Access, porque Claude no puede iniciar sesión con el código por correo:
+// cada persona entra con su enlace personal (Perfil › Conectar con Claude).
+// Se publica con: npx wrangler deploy -c wrangler.mcp.jsonc
+{
+  "name": "relaxmental-mcp",
+  "main": "worker/mcp.ts",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "relaxmental-db",
+      "database_id": "4641ebda-b1ae-450b-8ad4-d8bd42083550"
+    }
+  ]
+}
