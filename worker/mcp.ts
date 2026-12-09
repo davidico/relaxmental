@@ -16,6 +16,8 @@
 import { baseDe, planDe, type Bloque, type Eventos, type Plantilla } from "../lib/plan";
 import { claveDe, bloqueDeSub } from "../lib/momentos";
 import type { Habito, Tarea } from "../lib/types";
+import { FRANJAS, itemsFlexible, type Franja } from "../lib/flexible";
+import { habitoDeMomento, habitoDeTarea, marcarHabito } from "../lib/habits";
 
 interface D1Result<T> { results: T[] }
 interface D1Prepared {
@@ -89,12 +91,15 @@ class Datos {
     await this.poner("perfil", "papeleraClaude", [{ tabla, id, data, borrado: ahoraISO() }, ...lista]);
   }
   async perfil() {
-    const [plantilla, eventos, hechos] = await Promise.all([
+    const [plantilla, eventos, hechos, flexible, franjas, habitosMomento] = await Promise.all([
       this.una<Plantilla>("perfil", "plantilla"),
       this.una<Eventos>("perfil", "eventos"),
       this.una<Record<string, string[]>>("perfil", "hechos"),
+      this.una<{ on?: boolean }>("perfil", "flexible"),
+      this.una<Record<string, Record<string, Franja>>>("perfil", "franjas"),
+      this.una<Record<string, string>>("perfil", "habitosMomento"),
     ]);
-    return { plantilla: plantilla ?? {}, eventos: eventos ?? {}, hechos: hechos ?? {} };
+    return { plantilla: plantilla ?? {}, eventos: eventos ?? {}, hechos: hechos ?? {}, flexible: !!flexible?.on, franjas: franjas ?? {}, habitosMomento: habitosMomento ?? undefined };
   }
 }
 
@@ -154,15 +159,59 @@ const TABLA_SCHEMA = { type: "string", enum: [...TABLAS], description: "tareas, 
 const FORMAS = `Formas de los datos (JSON, igual que en la app):
 - tareas: {id, title, step:"", due:"AAAA-MM-DD" o "" (sin fecha = Pendientes), hora?:"HH:MM", fin?:"HH:MM", min?:minutos, done:bool, created, meta?:bool (meta del Planner), lado?:"personal"|"trabajo", momento?:"HH:MM|nombre del momento" (subtarea dentro de ese momento, sin hora), habito?:id}
 - notas: {id, title, text (texto llano para buscar), html (lo que se ve), folder (id de la etiqueta), kind:"nota", ref (fecha del diario o ""), created, updated, tipo?:"lista", items?:[{id,t,ok}], fijada?}
-- habitos: {id, name, area:"salud", orden, hechos:{fecha:true}, created, tipo?:"marca"|"medible"|"dejar", unidad?, cantidades?:{fecha:n}, objetivo?, hora?, veces?:1-7}
+- habitos: {id, name, area:"salud", orden, hechos:{fecha:true}, created, tipo?:"marca"|"medible"|"dejar", unidad?, cantidades?:{fecha:n}, objetivo?, hora?, veces?:1-7, enlace?:"https://…" (botón «Abrir» en Hoy)}
 - carpetas: {id, name, parent: null (sección) o id de la sección (etiqueta), area, orden, created, privada?}
 - dias (id = fecha): lista de momentos [{s:"HH:MM", e:"HH:MM", t:nombre, a:área, sub?:descripción}]. Si un día no está, sale de la semana tipo + compromisos.
-- perfil: plantilla ({"0".."6" (0 = domingo): momentos}), eventos ({fecha: [{t, s?, e?, nota?}]}), reglas ({text, updated}), memoria ([{id, texto, fecha, origen:"tu"}]), hechos ({fecha: ["HH:MM|nombre"]} momentos marcados), avisos, metasSemana, semanas, hablarCon…`;
+- perfil: plantilla ({"0".."6" (0 = domingo): momentos}), eventos ({fecha: [{t, s?, e?, nota?}]}), reglas ({text, updated}), memoria ([{id, texto, fecha, origen:"tu"}]), hechos ({fecha: ["HH:MM|nombre"]} momentos marcados), flexible ({on:true} = Hoy en horario flexible; null = fijo), franjas ({fecha: {clave: "m"|"t"|"n"}} lo movido a mañana/tarde/noche en el flexible; mejor con mover_bloque), avisos, metasSemana, semanas, hablarCon…`;
+
+const NOMBRE_FRANJA: Record<string, Franja> = { manana: "m", tarde: "t", noche: "n" };
+/** El horario flexible del día, como la persona lo ve en Hoy: cada parte con lo que tiene y cómo marcarlo */
+function flexibleDe(fecha: string, bloques: Bloque[], tareas: Tarea[], habitos: Habito[], perfil: Awaited<ReturnType<Datos["perfil"]>>) {
+  const items = itemsFlexible({ dia: fecha, blocks: bloques, tareas, habitos, hechos: perfil.hechos[fecha] ?? [], habitosMomento: perfil.habitosMomento, franjas: perfil.franjas });
+  return Object.fromEntries(
+    FRANJAS.map(([f]) => [
+      Object.keys(NOMBRE_FRANJA).find((k) => NOMBRE_FRANJA[k] === f),
+      items.filter((x) => x.franja === f).map((x) => ({
+        t: x.t,
+        clave: x.k,
+        hecho: x.hecho,
+        esencial: x.esencial,
+        marcar: x.tarea ? { que: "tarea", id: x.tarea.id } : x.bloque ? { que: "momento", id: claveDe(x.bloque) } : { que: "habito", id: x.habito!.id },
+      })),
+    ]),
+  );
+}
+async function moverA(d: Datos, fecha: string, clave: string, a: unknown) {
+  const f = NOMBRE_FRANJA[llano(String(a ?? ""))];
+  if (!f) throw new Error("La parte del día es manana, tarde o noche.");
+  if (!/^[bth]:/.test(clave)) throw new Error("La clave es la que da ver_dia en flexible (b:…, t:… o h:…).");
+  const todas = (await d.una<Record<string, Record<string, Franja>>>("perfil", "franjas")) ?? {};
+  const desde = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10);
+  await d.poner("perfil", "franjas", Object.fromEntries(Object.entries({ ...todas, [fecha]: { ...(todas[fecha] ?? {}), [clave]: f } }).filter(([x]) => x >= desde)));
+}
 
 const HERRAMIENTAS: Herramienta[] = [
   {
+    name: "mover_bloque",
+    description: "Horario flexible: pasa algo del día a otra parte (mañana, tarde o noche), solo ese día, como «Mover…» en la app. La clave es la que da ver_dia en flexible.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        fecha: { type: "string", description: "AAAA-MM-DD (sin ella, hoy)" },
+        clave: { type: "string", description: "La clave de ver_dia › flexible (b:HH:MM|nombre, t:id o h:id)" },
+        a: { type: "string", enum: ["manana", "tarde", "noche"] },
+      },
+      required: ["clave", "a"],
+    },
+    async run(d, a) {
+      const fecha = fechaOk(a.fecha) ? a.fecha : berlin().fecha;
+      await moverA(d, fecha, String(a.clave), a.a);
+      return { ok: true };
+    },
+  },
+  {
     name: "ver_dia",
-    description: "Lo primero que conviene mirar: la fecha y hora de ahora (Berlín) y el día pedido como lo ve la persona en Hoy: sus momentos con sus subtareas, las tareas y metas del día, cuáles están hechas y sus hábitos. Sin fecha, hoy.",
+    description: "Lo primero que conviene mirar: la fecha y hora de ahora (Berlín) y el día pedido como lo ve la persona en Hoy: sus momentos con sus subtareas, las tareas y metas del día, cuáles están hechas y sus hábitos. También el horario flexible (manana, tarde, noche: todo lo del día en cada parte, lo esencial primero, con su «clave» para mover_bloque y «marcar»); `modo` dice si la persona usa el fijo o el flexible. Sin fecha, hoy.",
     inputSchema: { type: "object", properties: { fecha: { type: "string", description: "AAAA-MM-DD; sin ella, hoy" } } },
     annotations: { readOnlyHint: true },
     async run(d, a) {
@@ -194,6 +243,8 @@ const HERRAMIENTAS: Herramienta[] = [
         compromisos: perfil.eventos[fecha] ?? [],
         habitos: habitos.map((h) => ({ id: h.id, nombre: h.name, hecho: !!h.hechos?.[fecha], cantidad: h.cantidades?.[fecha] })),
         pendientes_sin_fecha: tareas.filter((t) => !t.due && !t.done).length,
+        modo: perfil.flexible ? "flexible" : "fijo",
+        flexible: flexibleDe(fecha, bloques, tareas, habitos, perfil),
       };
     },
   },
@@ -263,6 +314,7 @@ const HERRAMIENTAS: Herramienta[] = [
         momento: { type: "string", description: "Clave «HH:MM|nombre» del momento donde va dentro (opcional, necesita fecha)" },
         meta: { type: "boolean", description: "Es una meta del Planner (no una tarea para tachar)" },
         lado: { type: "string", enum: ["personal", "trabajo"] },
+        bloque: { type: "string", enum: ["manana", "tarde", "noche"], description: "Horario flexible: en qué parte del día va (necesita fecha; sin hora va a la mañana)" },
       },
       required: ["titulo"],
     },
@@ -277,6 +329,7 @@ const HERRAMIENTAS: Herramienta[] = [
       if (a.lado === "trabajo") { t.lado = "trabajo"; if (!a.meta) t.meta = false; }
       else if (a.lado === "personal" && a.meta) t.lado = "personal";
       await d.poner("tareas", t.id, t);
+      if (t.due && a.bloque) await moverA(d, t.due, `t:${t.id}`, a.bloque);
       return { ok: true, creada: t };
     },
   },
@@ -330,7 +383,9 @@ const HERRAMIENTAS: Herramienta[] = [
         const t = await d.una<Tarea>("tareas", id);
         if (!t) throw new Error("No encuentro esa tarea.");
         await d.poner("tareas", id, { ...t, done: hecho });
-        return { ok: true };
+        const h = t.due ? habitoDeTarea(t, await d.todas<Habito>("habitos")) : undefined;
+        if (h) await d.poner("habitos", h.id, marcarHabito(h, t.due, hecho));
+        return { ok: true, ...(h ? { habito: h.name } : {}) };
       }
       if (a.que === "habito") {
         const todos = await d.todas<Habito>("habitos");
@@ -355,7 +410,10 @@ const HERRAMIENTAS: Herramienta[] = [
         const lista = new Set(todos[fecha] ?? []);
         if (hecho) lista.add(id); else lista.delete(id);
         await d.poner("perfil", "hechos", { ...todos, [fecha]: [...lista] });
-        return { ok: true };
+        /* Como en la app: si el momento cuenta como hábito, el hábito se marca a la vez */
+        const h = habitoDeMomento(id.slice(id.indexOf("|") + 1), await d.todas<Habito>("habitos"), (await d.una<Record<string, string>>("perfil", "habitosMomento")) ?? undefined);
+        if (h) await d.poner("habitos", h.id, marcarHabito(h, fecha, hecho));
+        return { ok: true, ...(h ? { habito: h.name } : {}) };
       }
       throw new Error("«que» tiene que ser momento, tarea o habito.");
     },
@@ -481,7 +539,7 @@ const HERRAMIENTAS: Herramienta[] = [
 /* ---------- MCP (JSON-RPC por HTTP) ---------- */
 
 const VERSIONES = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const INSTRUCCIONES = `Mi Semana es la app personal de la persona para organizar su vida: su día hora por hora (momentos), tareas y metas, hábitos, notas (el «Cerebro») y su perfil (semana tipo, compromisos, reglas, memoria). Con estas herramientas lees y cambias sus datos de verdad y al momento: lo que guardes lo ve al abrir la app. La hora es la de Berlín. Empieza con ver_dia. Para cambiar algo, léelo antes; usa nueva_tarea, nueva_nota, marcar y cambiar_dia para lo normal, y guardar/borrar para todo lo demás. La semana tipo (perfil/plantilla) es el modelo de cada semana: para cambiar solo un día usa cambiar_dia. Responde en el idioma de la persona y di en una frase qué cambiaste.`;
+const INSTRUCCIONES = `Mi Semana es la app personal de la persona para organizar su vida: su día hora por hora (momentos), tareas y metas, hábitos, notas (el «Cerebro») y su perfil (semana tipo, compromisos, reglas, memoria). Con estas herramientas lees y cambias sus datos de verdad y al momento: lo que guardes lo ve al abrir la app. La hora es la de Berlín. Empieza con ver_dia. Para cambiar algo, léelo antes; usa nueva_tarea, nueva_nota, marcar y cambiar_dia para lo normal, y guardar/borrar para todo lo demás. La semana tipo (perfil/plantilla) es el modelo de cada semana: para cambiar solo un día usa cambiar_dia. Si la persona usa el horario flexible (ver_dia › modo), háblale de su día en mañana, tarde y noche (ver_dia › flexible): mueve cosas con mover_bloque, márcalas con marcar y crea tareas con nueva_tarea y su bloque. Responde en el idioma de la persona y di en una frase qué cambiaste.`;
 
 type Rpc = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };
 const rpcOk = (id: Rpc["id"], result: unknown) => ({ jsonrpc: "2.0", id, result });

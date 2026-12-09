@@ -1,7 +1,8 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "12.1";
+export const VERSION = "12.2";
 export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "Claude (en claude.ai) ya ve y maneja tu horario flexible: qué hay en tu mañana, tarde y noche, lo pasa de una parte a otra, lo marca hecho y te crea tareas en la parte del día que le digas. Al marcar algo que cuenta como hábito, el hábito también se marca, igual que en la app",
   "Horario flexible completo: tu día en Mañana, Tarde y Noche, sin horas. En cada parte está todo lo que toca (momentos como el trabajo o la iglesia, tus tareas y tus hábitos), lo esencial primero y lo opcional después. Lo marcas hecho ahí mismo y, si cambian los planes, lo pasas a otra parte del día",
   "Horario flexible: en Hoy eliges «Horario fijo» u «Horario flexible». En el flexible tu día ya no va por horas: arriba sale «Lo esencial» (tus hábitos, para marcar) y en la línea solo quedan tus compromisos, las tareas con hora y la hora de dormir. Los avisos también se quedan solo con eso",
   "Cada hábito puede llevar un enlace (una app, un video, un PDF): en Hoy sale el botón «Abrir». Se pone al crearlo o en «Hora, días y tipo»",
