@@ -181,6 +181,9 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
         <button type="button" className="lt-editar" onClick={onEditar} aria-label={esHoy ? "Editar todo el día de hoy" : "Editar todo ese día"}>Editar todo</button>
       </div>
       {blocks.length ? (
+        <div className={hayDia ? "lt-marco" : undefined}>
+        {/* Hoy, el cuadro dorado es una ventana fija en la mitad de la pantalla: el día pasa por detrás al deslizar */}
+        {hayDia && <div className="lt-ventana" aria-hidden="true" />}
         <ol className={hayDia ? "lt lt-hoy" : "lt"} ref={lista}>
           {esHoy && minuto < toMin(primero.s) && filaAhora("antes", `Empiezas en ${dur(toMin(primero.s) - minuto)}`)}
           {blocks.map((b, i) => {
@@ -261,6 +264,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
           })}
           {esHoy && minuto >= toMin(ultimo.e) && filaAhora("despues", "Tu día terminó. A descansar.")}
         </ol>
+        </div>
       ) : (
         <p className="hy-empty">Todavía no hay horario para este día.</p>
       )}

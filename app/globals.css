@@ -2745,3 +2745,16 @@ a.hy-start,.hy-dic a.btn{text-decoration:none}
 
 /* 12.6: hoy, espacio debajo de la línea para que el último momento (o «Tu día terminó») también pueda quedar en la mitad */
 .lt.lt-hoy{padding-bottom:45vh}
+
+/* 12.7: hoy, el cuadro dorado es una ventana fija en la mitad de la pantalla y el día pasa por detrás, como una rueda.
+   Es «sticky» dentro de la línea: solo se ve mientras la línea llena la mitad de la pantalla. */
+.lt-marco{position:relative}
+.lt-ventana{position:sticky;top:calc(50dvh - 56px);height:0;z-index:0;pointer-events:none}
+.lt-ventana::before{content:"";position:absolute;left:-10px;right:-10px;top:0;height:112px;border-radius:18px;background:var(--oro-bg);border:1.5px solid var(--oro-b)}
+.lt-marco>.lt{position:relative;z-index:1}
+/* La fila de «ahora» ya no lleva su propio cuadro: el dorado es la ventana */
+.lt-hoy .lt-f.ahora{background:none;border-color:transparent}
+.lt-hoy .lt-f.ahora .lt-dot{border-color:var(--surface);box-shadow:0 0 0 1px var(--primary)}
+/* Al soltar, la fila más cercana se acomoda dentro de la ventana */
+html:has(.lt-hoy){scroll-snap-type:y proximity}
+.lt-hoy>.lt-f{scroll-snap-align:center}
