@@ -12,8 +12,8 @@ import MomentoSheet from "./MomentoSheet";
 import TaskSheet from "./TaskSheet";
 import { useFocus } from "./Shell";
 import { bloqueDeSub } from "@/lib/momentos";
-import { useMarcarTarea } from "@/lib/usarMarcar";
-import { habitoDeMomento, habitoDeTarea, marcarHabito } from "@/lib/habits";
+import { useMarcarTarea, useMarcarMomento } from "@/lib/usarMarcar";
+import { habitoDeMomento, habitoDeTarea } from "@/lib/habits";
 import type { Tarea } from "@/lib/types";
 import AvisoDespertar from "./AvisoDespertar";
 import Diario from "./Diario";
@@ -51,6 +51,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
   const hechos = new Set(perfil.hechos?.[dia] ?? []);
   const estaHecho = (b: Bloque) => (b.tarea ? !!b.hecha : hechos.has(clave(b)));
   const marcarTarea = useMarcarTarea();
+  const marcarMomento = useMarcarMomento(dia);
   /* Un momento o una tarea que cuenta como hábito: el hábito se marca a la vez */
   const habitoDe = (b: Bloque) => {
     if (b.tarea) {
@@ -65,14 +66,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
       if (t) marcarTarea(t);
       return;
     }
-    const k = clave(b);
-    const h = habitoDeMomento(b.t, habitos, perfil.habitosMomento);
-    if (h) save("habitos", marcarHabito(h, dia, !hechos.has(k)));
-    const lista = hechos.has(k) ? [...hechos].filter((x) => x !== k) : [...hechos, k];
-    /* Se guardan los últimos 45 días */
-    const desde = addD(hoy, -45);
-    const todos = Object.fromEntries(Object.entries({ ...(perfil.hechos ?? {}), [dia]: lista }).filter(([f, xs]) => f >= desde && xs.length));
-    savePerfil("hechos", todos);
+    marcarMomento(b);
   };
   /* Añadir algo en un punto del día: como momento nuevo a esa hora o, con el «+» que hay debajo de un momento, como subtarea de ese
      momento (el de arriba; nunca el de abajo: lo que se pone antes del desayuno no es parte del desayuno) */

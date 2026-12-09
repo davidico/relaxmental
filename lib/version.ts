@@ -1,7 +1,8 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "12.0";
+export const VERSION = "12.1";
 export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "Horario flexible completo: tu día en Mañana, Tarde y Noche, sin horas. En cada parte está todo lo que toca (momentos como el trabajo o la iglesia, tus tareas y tus hábitos), lo esencial primero y lo opcional después. Lo marcas hecho ahí mismo y, si cambian los planes, lo pasas a otra parte del día",
   "Horario flexible: en Hoy eliges «Horario fijo» u «Horario flexible». En el flexible tu día ya no va por horas: arriba sale «Lo esencial» (tus hábitos, para marcar) y en la línea solo quedan tus compromisos, las tareas con hora y la hora de dormir. Los avisos también se quedan solo con eso",
   "Cada hábito puede llevar un enlace (una app, un video, un PDF): en Hoy sale el botón «Abrir». Se pone al crearlo o en «Hora, días y tipo»",
   "Práctica de dicción: si tienes un hábito con «dicción» en el nombre, en Hoy sale el ejercicio del día (trabalenguas, palabra del día, consejo y reto) y lo marcas hecho ahí mismo",

@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useData, newId } from "@/lib/data";
 import { DOW, MES, addD, ds, pd } from "@/lib/dates";
-import { textoEventos, soloAnclas } from "@/lib/plan";
-import { marcarHabito, sortHabits, vecesDe, enLaSemana, claveMomento } from "@/lib/habits";
+import { textoEventos } from "@/lib/plan";
+import DiaFlexible from "@/components/DiaFlexible";
+import { marcarHabito, claveMomento } from "@/lib/habits";
 import { diccionDe } from "@/lib/diccion";
 import { useNow, useWide, submitOnCtrlEnter } from "@/lib/hooks";
 import { esMeta, type Tarea } from "@/lib/types";
@@ -32,7 +33,7 @@ import VoiceButton from "@/components/VoiceButton";
 
 export default function Hoy() {
   const { eventos, planFor, perfil, savePerfil } = useData();
-  /* Horario flexible: sin horas fijas; del día solo quedan las anclas y arriba va «Lo esencial» (tus hábitos) */
+  /* Horario flexible: el día en mañana, tarde y noche, sin horas (DiaFlexible) */
   const flexible = !!(perfil.flexible as { on?: boolean } | null | undefined)?.on;
   const now = useNow();
   const wide = useWide();
@@ -44,7 +45,7 @@ export default function Hoy() {
   const ir = (d: string) => setElegido(d === t ? null : d);
   const esHoy = dia === t;
   const fecha = pd(dia);
-  const blocks = flexible ? soloAnclas(planFor(dia)) : planFor(dia);
+  const blocks = planFor(dia);
   const evs = eventos[dia] ?? [];
   const [editing, setEditing] = useState(false);
   /* Dos pestañas: el día (la línea) y la semana hora por hora */
@@ -126,12 +127,17 @@ export default function Hoy() {
             <button type="button" aria-pressed={!flexible} onClick={() => savePerfil("flexible", null)}>Horario fijo</button>
             <button type="button" aria-pressed={flexible} onClick={() => savePerfil("flexible", { on: true })}>Horario flexible</button>
           </div>
-          {flexible && <LoEsencial dia={dia} />}
           <Diccion dia={dia} />
           {esHoy && <Atrasadas day={t} />}
-          <SinHora day={dia} hoy={t} />
-          <HorasMetas day={dia} hoy={t} />
-          <Tira dia={dia} blocks={blocks} minuto={esHoy ? minute : dia < t ? 1440 : -1} onEditar={() => setEditing(true)} onEntreno={() => setEntreno(true)} />
+          {flexible ? (
+            <DiaFlexible dia={dia} />
+          ) : (
+            <>
+              <SinHora day={dia} hoy={t} />
+              <HorasMetas day={dia} hoy={t} />
+              <Tira dia={dia} blocks={blocks} minuto={esHoy ? minute : dia < t ? 1440 : -1} onEditar={() => setEditing(true)} onEntreno={() => setEntreno(true)} />
+            </>
+          )}
         </div>
         {/* El orden del código es el que se ve (y el del teclado): en el móvil todo va en una columna */}
         <div className="hy-col hy-side">
@@ -242,32 +248,7 @@ function ReglasAviso() {
   );
 }
 
-/* ---------- Horario flexible: lo esencial del día son tus hábitos, sin hora, para marcar y abrir ---------- */
-function LoEsencial({ dia }: { dia: string }) {
-  const { habitos, save } = useData();
-  /* Los de unas veces por semana que ya cumplieron esa semana no salen, salvo si se marcaron ese mismo día */
-  const xs = sortHabits(habitos).filter((h) => h.tipo !== "dejar" && !esDiccion(h.name) && (h.hechos[dia] || enLaSemana(h, dia) < vecesDe(h)));
-  if (!xs.length) return null;
-  return (
-    <section aria-labelledby="hy-es" className="hy-sec">
-      <div className="hy-sechead">
-        <h2 id="hy-es" className="hy-h">Lo esencial</h2>
-        <span className="hy-count">{xs.filter((h) => h.hechos[dia]).length} de {xs.length}</span>
-      </div>
-      <ul className="hy-pros">
-        {xs.map((h) => (
-          <li key={h.id} className={`hy-pro${h.hechos[dia] ? " hecho" : ""}`}>
-            <input type="checkbox" id={`es-${h.id}`} className="hy-check" checked={!!h.hechos[dia]} onChange={() => save("habitos", marcarHabito(h, dia, !h.hechos[dia]))} />
-            <label htmlFor={`es-${h.id}`} className="hy-task-b"><span className="hy-task-t">{h.name}</span></label>
-            {h.enlace && <a className="hy-start" href={h.enlace} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${h.name}`}>Abrir</a>}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/* La dicción tiene su propia tarjeta (con su «Marcar hecho»): no se repite en «Lo esencial» */
+/* La dicción tiene su propia tarjeta (con su «Marcar hecho»): no se repite en el día flexible */
 const esDiccion = (nombre: string) => claveMomento(nombre).includes("diccion");
 
 /* ---------- Dicción: si tienes un hábito con «dicción» en el nombre, el ejercicio del día ---------- */
