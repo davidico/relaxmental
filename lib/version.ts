@@ -1,7 +1,8 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "12.4";
+export const VERSION = "12.5";
 export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "En Hoy, el cuadro dorado de lo que toca ahora se queda en la mitad de la pantalla: el horario se mueve solo al abrir la app, cuando empieza otro momento y al volver a ella",
   "Más simple: la semana la planeas con Claude en su chat (con el conector). Se quitan las ayudas de la IA del Planner, de Hoy, de Pendientes y del botón +. «Pregúntale a la IA» sigue en el Cerebro (la estrellita del buscador)",
   "El Planner ya no enseña lo de trabajo: solo lo personal. En Hoy, el trabajo sigue en tu día, sin círculo de marcar",
   "En Hoy solo llevan círculo de marcar tus hábitos y tus tareas. Tocar el ícono de un hábito te lleva a hacerlo: su enlace (video, PDF, la Biblia…) o, en Dicción, la ficha del día",

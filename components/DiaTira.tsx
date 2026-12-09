@@ -152,24 +152,26 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
   const primero = blocks[0];
   const ultimo = blocks[blocks.length - 1];
 
-  /* Al abrir Hoy, la pantalla baja sola hasta el momento en que estás (el cuadro dorado o el punto de «Ahora»),
-     para no empezar en lo que ya pasó. Solo una vez por día abierto: después no se mueve aunque pasen los minutos. */
+  /* El cuadro dorado (o el punto de «Ahora») se queda en la mitad de la pantalla: al abrir Hoy, cuando empieza
+     otro momento y al volver a la app, el horario se mueve solo para centrarlo. Entre medias puedes deslizar libre. */
   const lista = useRef<HTMLOListElement>(null);
-  const yaBajo = useRef("");
   const hayDia = esHoy && blocks.length > 0;
+  const actual = blocks.findIndex((b) => minuto >= toMin(b.s) && minuto < toMin(b.e));
+  const claveAhora = hayDia ? `${dia}|${actual}` : "";
+  const centrado = useRef("");
   useEffect(() => {
-    if (!hayDia || yaBajo.current === dia) return;
-    const id = requestAnimationFrame(() => {
-      yaBajo.current = dia;
+    if (!claveAhora) return;
+    const centrar = (suave: boolean) => {
       const fila = lista.current?.querySelector<HTMLElement>(".lt-f.ahora");
-      if (!fila) return;
-      /* Si ya se ve entero donde está (el día acaba de empezar), no hace falta moverse */
-      const r = fila.getBoundingClientRect();
-      if (r.top >= 0 && r.bottom <= innerHeight - 80) return;
-      fila.scrollIntoView({ block: "center" });
-    });
-    return () => cancelAnimationFrame(id);
-  }, [hayDia, dia]);
+      fila?.scrollIntoView({ block: "center", behavior: suave ? "smooth" : "auto" });
+    };
+    const suave = centrado.current.split("|")[0] === dia;
+    centrado.current = claveAhora;
+    const id = requestAnimationFrame(() => centrar(suave));
+    const alVolver = () => { if (document.visibilityState === "visible") centrar(false); };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => { cancelAnimationFrame(id); document.removeEventListener("visibilitychange", alVolver); };
+  }, [claveAhora, dia]);
 
   return (
     <section className="hy-sec lt-sec" aria-labelledby="lt-h">
