@@ -1,7 +1,10 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "11.10";
-export const VERSION_FECHA = "5 de diciembre de 2026";
+export const VERSION = "12.0";
+export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "Horario flexible: en Hoy eliges «Horario fijo» u «Horario flexible». En el flexible tu día ya no va por horas: arriba sale «Lo esencial» (tus hábitos, para marcar) y en la línea solo quedan tus compromisos, las tareas con hora y la hora de dormir. Los avisos también se quedan solo con eso",
+  "Cada hábito puede llevar un enlace (una app, un video, un PDF): en Hoy sale el botón «Abrir». Se pone al crearlo o en «Hora, días y tipo»",
+  "Práctica de dicción: si tienes un hábito con «dicción» en el nombre, en Hoy sale el ejercicio del día (trabalenguas, palabra del día, consejo y reto) y lo marcas hecho ahí mismo",
   "Conectar con Claude (en tu cuenta): crea tu enlace, pégalo en claude.ai › Conectores y pídele en su chat lo que quieras —«¿qué tengo hoy?», «apúntame esto», «guarda esta nota»—: Claude lo cambia directamente en la app",
   "El resumen de tu semana se guarda («Guardar para mi semana») y lo tienes en el Planner, arriba, al poner las metas de la semana que viene",
   "Los hábitos que ya tenías te preguntan cuántos días por semana quieres hacerlos (en Hábitos y al abrir cada uno). Ahora se dice «días por semana» en vez de «veces»",

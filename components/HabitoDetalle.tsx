@@ -66,6 +66,11 @@ export function CamposHabito({
             </div>
             <p className="hf-ayuda">{v.hora ? `A las ${v.hora} te aviso si aún no lo marcaste.` : "Si le pones hora, te aviso a esa hora si aún no lo marcaste."}</p>
           </div>
+          <div className="hf-campo">
+            <label htmlFor={`${idp}-e`}>Enlace para abrir (opcional)</label>
+            <TextoCrece id={`${idp}-e`} className="campo1" inputMode="url" autoCapitalize="none" autoComplete="off" enterKeyHint="done" placeholder="Una app, un video, un PDF…" value={v.enlace} onTexto={(enlace) => onChange({ enlace })} onBlur={onSalir} />
+            <p className="hf-ayuda">En Hoy sale un botón «Abrir» junto al hábito.</p>
+          </div>
         </>
       )}
       {v.tipo === "medible" && (
@@ -93,10 +98,12 @@ export const leerCampos = (v: CamposV) => {
     hora: v.tipo !== "dejar" && /^\d{2}:\d{2}$/.test(v.hora) ? v.hora : undefined,
     /* 7 también se guarda: así se sabe que ya se respondió */
     veces: v.tipo !== "dejar" && v.veces >= 1 && v.veces <= 7 ? v.veces : undefined,
+    /* Solo enlaces web (sin «https://» se lo pone): nada de javascript: ni otros esquemas */
+    enlace: v.tipo !== "dejar" && v.enlace.trim() ? (/^https?:\/\//i.test(v.enlace.trim()) ? v.enlace.trim() : /^[a-z][a-z0-9+.-]*:/i.test(v.enlace.trim()) ? undefined : "https://" + v.enlace.trim()) : undefined,
   };
 };
 /** Lo que se escribe al crear o ajustar un hábito */
-export type CamposV = { name: string; tipo: TipoHabito; unidad: string; objetivo: string; hora: string; veces: number };
+export type CamposV = { name: string; tipo: TipoHabito; unidad: string; objetivo: string; hora: string; veces: number; enlace: string };
 
 /**
  * Un hábito a pantalla completa: su mes en un calendario (tocas un día para marcarlo, también los pasados),
@@ -121,6 +128,7 @@ export default function HabitoDetalle({ id, onClose }: { id: string; onClose: ()
     objetivo: h?.objetivo ? String(h.objetivo).replace(".", ",") : "",
     hora: h?.hora ?? "",
     veces: h?.veces ?? 7,
+    enlace: h?.enlace ?? "",
   }));
   const [nombre, setNombre] = useState(h?.name ?? "");
   const [guardado, setGuardado] = useState(false);
@@ -210,7 +218,7 @@ export default function HabitoDetalle({ id, onClose }: { id: string; onClose: ()
                   role="menuitem"
                   onClick={() => {
                     setMenu(false);
-                    setCampos({ name: h.name, tipo: tipoDe(h), unidad: h.unidad ?? "", objetivo: h.objetivo ? String(h.objetivo).replace(".", ",") : "", hora: h.hora ?? "", veces: h.veces ?? 7 });
+                    setCampos({ name: h.name, tipo: tipoDe(h), unidad: h.unidad ?? "", objetivo: h.objetivo ? String(h.objetivo).replace(".", ",") : "", hora: h.hora ?? "", veces: h.veces ?? 7, enlace: h.enlace ?? "" });
                     setVentana("ajustes");
                   }}
                 >

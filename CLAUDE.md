@@ -57,8 +57,9 @@ El repositorio es **público**: no subas datos personales de David (salud, famil
 - `npx next build` a veces se para a mitad avisando de una vulnerabilidad: reintenta el mismo comando (ya se actualizó Next a 16.4.6).
 - Para gastar menos créditos: un chat nuevo por tema; este archivo es el contexto.
 
-## Estado actual (versión 11.10) y pendientes
-- Última entrega: «Conectar con Claude» (conector MCP para claude.ai, ver Stack). Pendiente de probar en claude.ai de verdad (desde el entorno de Claude Code no se llega a workers.dev).
+## Estado actual (versión 12.0) y pendientes
+- Última entrega: horario fijo / flexible y dicción. En Hoy, «Horario fijo | Horario flexible» (`perfil/flexible` = `{on:true}`; `null` = fijo). En flexible, `soloAnclas()` (`lib/plan.ts`) deja del día solo compromisos, tareas con hora y el momento de tipo «dormir» (también en los avisos de `tickUser`), y arriba sale `LoEsencial`: los hábitos (no «dejar», sin los ya cumplidos esa semana) para marcar. `Habito.enlace` (solo http/https, en `CamposHabito`) pone un botón «Abrir». Si hay un hábito con «dicción» en el nombre, Hoy muestra `Diccion` con el ejercicio del día de `lib/diccion.ts` (30 días que rotan; consejos cada 10) y no sale en «Lo esencial». Pendiente: el APK para Android (con widget), pedir contenido nuevo de dicción a la IA al acabar los 30 días.
+- Antes: «Conectar con Claude» (conector MCP para claude.ai, ver Stack). Pendiente de probar en claude.ai de verdad (desde el entorno de Claude Code no se llega a workers.dev).
 - Idea pedida para después: un APK solo con un widget de la pantalla de inicio (lee los datos con una clave personal como la del conector; se actualiza con ↻ o cada ~30 min).
 - Pendiente de David (confirmar con la app real): que «Pregúntale a la IA» proponga bien los cambios y reparta las metas con Claude de verdad; que el aviso de buenos días llegue por la mañana; repasar las descripciones de su semana tipo (varias eran de nombres viejos).
 - Ideas ofrecidas y no pedidas: mapa de notas en móvil (pellizcar), enlaces `[[ ]]` entre notas, importar Google Calendar, enlazar el desayuno con el hábito de la vitamina D.

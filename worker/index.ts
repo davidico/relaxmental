@@ -8,7 +8,7 @@
  * hacerse pasar por otra persona, y cada usuario solo ve sus propias filas.
  */
 
-import { planDe, baseDe, type Bloque, type Eventos, type Plantilla } from "../lib/plan";
+import { planDe, baseDe, soloAnclas, type Bloque, type Eventos, type Plantilla } from "../lib/plan";
 import { TIPOS } from "../lib/tipos";
 import { BUENOS_DIAS, leerAvisos, semanaPorPlanificar } from "../lib/avisos";
 import { DIAS_ORGANIZAR, leerCambios, masDias, paraOrganizar } from "../lib/cambios";
@@ -734,7 +734,10 @@ const isBloque = (b: unknown): b is Bloque =>
 async function tickUser(env: Env, user_email: string, date: string, min: number) {
   const { results: own } = await env.DB.prepare("SELECT data FROM items WHERE user_email = ? AND tabla = 'dias' AND id = ?").bind(user_email, date).all<{ data: string }>();
   const saved: unknown = own[0] ? JSON.parse(own[0].data) : null;
-  const blocks: Bloque[] = Array.isArray(saved) ? saved.filter(isBloque) : planDe(date, await perfilDe(env, user_email));
+  const dia: Bloque[] = Array.isArray(saved) ? saved.filter(isBloque) : planDe(date, await perfilDe(env, user_email));
+  /* Con el horario flexible solo avisan las anclas (compromisos, tareas con hora y la hora de dormir) */
+  const flex = await env.DB.prepare("SELECT data FROM items WHERE user_email = ? AND tabla = 'perfil' AND id = 'flexible'").bind(user_email).first<{ data: string }>();
+  const blocks = flex && /"on":\s*true/.test(flex.data) ? soloAnclas(dia) : dia;
   const due = blocks.filter((b) => toMin(b.s) <= min && min - toMin(b.s) < 10);
 
   /* Las tareas (para los avisos de cada momento, los de las tareas con hora y el de buenos días) */

@@ -1,5 +1,6 @@
 import type { Area } from "./types";
 import { pd, toMin } from "./dates";
+import { tipoPorNombre } from "./tipos";
 
 /**
  * El horario de cada persona, sin nada escrito a mano en la app:
@@ -95,6 +96,9 @@ export function baseDe(fecha: string, o: { dias?: Record<string, Bloque[]>; plan
   const d = o.dias?.[fecha];
   return d ? d.filter((b) => !b.tarea) : mezclar(o.plantilla?.[String(pd(fecha).getDay())] ?? [], o.eventos?.[fecha] ?? []);
 }
+
+/** Horario flexible: del día solo quedan las anclas (compromisos, tareas con hora y la hora de dormir) */
+export const soloAnclas = (bs: Bloque[]) => bs.filter((b) => b.evento || b.church || b.tarea || tipoPorNombre(b.t) === "dormir");
 
 /**
  * Mueve el día a partir de una hora: todo lo que empieza desde `desde` se atrasa (o adelanta) `delta` minutos.

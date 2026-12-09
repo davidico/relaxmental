@@ -45,7 +45,7 @@ function frase(h: Habito, t: string) {
   return on ? "Hoy ya está" : s > 0 ? "Hoy aún no: márcalo y sigue la racha" : bestStreak(h) > 0 ? "Empieza otra vez hoy" : "Hoy es buen día para empezar";
 }
 
-const VACIO = { name: "", tipo: "marca" as TipoHabito, unidad: "", objetivo: "", hora: "", veces: 7 };
+const VACIO = { name: "", tipo: "marca" as TipoHabito, unidad: "", objetivo: "", hora: "", veces: 7, enlace: "" };
 
 export default function Habitos() {
   const { habitos, save } = useData();

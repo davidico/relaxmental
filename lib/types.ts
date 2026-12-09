@@ -90,6 +90,8 @@ export interface Habito {
   hora?: string;
   /** Cuántos días por semana quiere hacerlo (1 a 7; 7 = todos los días). Sin el campo: aún no lo dijo (cuenta como todos los días y se le pregunta) */
   veces?: number;
+  /** Un enlace que se abre desde el hábito (la app de la Biblia, un video, un PDF…) */
+  enlace?: string;
 }
 
 
