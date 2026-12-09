@@ -2742,3 +2742,6 @@ a.hy-start,.hy-dic a.btn{text-decoration:none}
 .fx-mover{flex:none;align-self:center;width:132px;min-height:44px;font:inherit;font-size:15px;color:var(--muted);background-color:var(--surface);border:1px solid var(--line);border-radius:8px}
 .fx-mover:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .fx-vacio{margin:0;padding:var(--e2) 0}
+
+/* 12.6: hoy, espacio debajo de la línea para que el último momento (o «Tu día terminó») también pueda quedar en la mitad */
+.lt.lt-hoy{padding-bottom:45vh}

@@ -181,7 +181,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
         <button type="button" className="lt-editar" onClick={onEditar} aria-label={esHoy ? "Editar todo el día de hoy" : "Editar todo ese día"}>Editar todo</button>
       </div>
       {blocks.length ? (
-        <ol className="lt" ref={lista}>
+        <ol className={hayDia ? "lt lt-hoy" : "lt"} ref={lista}>
           {esHoy && minuto < toMin(primero.s) && filaAhora("antes", `Empiezas en ${dur(toMin(primero.s) - minuto)}`)}
           {blocks.map((b, i) => {
             const sig = blocks[i + 1];
