@@ -1,7 +1,8 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "12.7";
+export const VERSION = "12.8";
 export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "Hoy gira como una rueda de verdad: tu día va en su propia caja que llena la pantalla, el cuadro dorado se queda fijo en la mitad y toma el tamaño de lo que tiene dentro, y cada momento se acomoda solo al soltar. Si te alejas, «Volver a ahora» te devuelve a lo que toca",
   "En Hoy, el cuadro dorado es una ventana fija en la mitad de la pantalla: al deslizar, tu día pasa por detrás como una rueda y lo que queda dentro se acomoda solo",
   "El cuadro dorado también queda en la mitad al final del día (antes se quedaba abajo porque no había más espacio para bajar)",
   "En Hoy, el cuadro dorado de lo que toca ahora se queda en la mitad de la pantalla: el horario se mueve solo al abrir la app, cuando empieza otro momento y al volver a ella",

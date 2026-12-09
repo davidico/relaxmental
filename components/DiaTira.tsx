@@ -152,26 +152,60 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
   const primero = blocks[0];
   const ultimo = blocks[blocks.length - 1];
 
-  /* El cuadro dorado (o el punto de «Ahora») se queda en la mitad de la pantalla: al abrir Hoy, cuando empieza
-     otro momento y al volver a la app, el horario se mueve solo para centrarlo. Entre medias puedes deslizar libre. */
+  /* Hoy, el día es una rueda: la línea va en su propia caja que se desliza y el cuadro dorado es una ventana fija
+     en su mitad. Lo que queda dentro se acomoda solo (scroll-snap) y la ventana toma el alto de esa fila.
+     Al abrir Hoy, cuando empieza otro momento y al volver a la app, la rueda vuelve sola a lo de ahora;
+     si te alejas, sale «Volver a ahora». */
   const lista = useRef<HTMLOListElement>(null);
+  const rueda = useRef<HTMLDivElement>(null);
+  const ventana = useRef<HTMLDivElement>(null);
+  const [lejos, setLejos] = useState(false);
   const hayDia = esHoy && blocks.length > 0;
   const actual = blocks.findIndex((b) => minuto >= toMin(b.s) && minuto < toMin(b.e));
   const claveAhora = hayDia ? `${dia}|${actual}` : "";
   const centrado = useRef("");
+  const irAhora = (suave: boolean) => {
+    const r = rueda.current, fila = lista.current?.querySelector<HTMLElement>(".lt-f.ahora");
+    if (!r || !fila) return;
+    const a = r.getBoundingClientRect(), f = fila.getBoundingClientRect();
+    r.scrollBy({ top: f.top + f.height / 2 - (a.top + r.clientHeight / 2), behavior: suave ? "smooth" : "auto" });
+  };
   useEffect(() => {
     if (!claveAhora) return;
-    const centrar = (suave: boolean) => {
-      const fila = lista.current?.querySelector<HTMLElement>(".lt-f.ahora");
-      fila?.scrollIntoView({ block: "center", behavior: suave ? "smooth" : "auto" });
-    };
-    const suave = centrado.current.split("|")[0] === dia;
+    const primera = centrado.current.split("|")[0] !== dia;
     centrado.current = claveAhora;
-    const id = requestAnimationFrame(() => centrar(suave));
-    const alVolver = () => { if (document.visibilityState === "visible") centrar(false); };
+    const id = requestAnimationFrame(() => {
+      /* La primera vez, la página baja hasta «Tu día» para que la rueda llene la pantalla */
+      if (primera) rueda.current?.closest("section")?.scrollIntoView({ block: "start" });
+      irAhora(!primera);
+    });
+    const alVolver = () => { if (document.visibilityState === "visible") irAhora(false); };
     document.addEventListener("visibilitychange", alVolver);
     return () => { cancelAnimationFrame(id); document.removeEventListener("visibilitychange", alVolver); };
   }, [claveAhora, dia]);
+  /* Al deslizar: la ventana toma el alto de la fila que tiene dentro y se ve si estás lejos de lo de ahora */
+  useEffect(() => {
+    const r = rueda.current;
+    if (!hayDia || !r) return;
+    let pend = 0;
+    const mirar = () => {
+      pend = 0;
+      const a = r.getBoundingClientRect(), mitad = a.top + r.clientHeight / 2;
+      let mejor: HTMLElement | null = null, dist = Infinity;
+      r.querySelectorAll<HTMLElement>(".lt-f").forEach((f) => {
+        const x = f.getBoundingClientRect(), d = Math.abs(x.top + x.height / 2 - mitad);
+        if (d < dist) { dist = d; mejor = f; }
+      });
+      const m = mejor as HTMLElement | null;
+      if (m && ventana.current) ventana.current.style.height = `${Math.max(72, m.offsetHeight + 12)}px`;
+      setLejos(!!m && !m.classList.contains("ahora"));
+    };
+    const alMover = () => { if (!pend) pend = requestAnimationFrame(mirar); };
+    mirar();
+    r.addEventListener("scroll", alMover, { passive: true });
+    addEventListener("resize", alMover);
+    return () => { r.removeEventListener("scroll", alMover); removeEventListener("resize", alMover); cancelAnimationFrame(pend); };
+  }, [hayDia, blocks]);
 
   return (
     <section className="hy-sec lt-sec" aria-labelledby="lt-h">
@@ -182,8 +216,8 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
       </div>
       {blocks.length ? (
         <div className={hayDia ? "lt-marco" : undefined}>
-        {/* Hoy, el cuadro dorado es una ventana fija en la mitad de la pantalla: el día pasa por detrás al deslizar */}
-        {hayDia && <div className="lt-ventana" aria-hidden="true" />}
+        {hayDia && <div className="lt-ventana" ref={ventana} aria-hidden="true" />}
+        <div className={hayDia ? "lt-rueda" : undefined} ref={rueda} tabIndex={hayDia ? 0 : undefined} aria-label={hayDia ? "Tu día: desliza para verlo" : undefined}>
         <ol className={hayDia ? "lt lt-hoy" : "lt"} ref={lista}>
           {esHoy && minuto < toMin(primero.s) && filaAhora("antes", `Empiezas en ${dur(toMin(primero.s) - minuto)}`)}
           {blocks.map((b, i) => {
@@ -264,6 +298,8 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
           })}
           {esHoy && minuto >= toMin(ultimo.e) && filaAhora("despues", "Tu día terminó. A descansar.")}
         </ol>
+        </div>
+        {hayDia && lejos && <button type="button" className="lt-volver" onClick={() => irAhora(true)}>Volver a ahora</button>}
         </div>
       ) : (
         <p className="hy-empty">Todavía no hay horario para este día.</p>
