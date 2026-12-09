@@ -10,6 +10,7 @@ import VoiceButton from "./VoiceButton";
 import { esMeta, type Nota, type Tarea } from "@/lib/types";
 import { llano } from "@/lib/tipos";
 import TextoCrece from "./TextoCrece";
+import { leerAvisos } from "@/lib/avisos";
 
 /** A partir de esta hora aparece el momento del diario */
 export const HORA_DIARIO = 21;
@@ -40,7 +41,8 @@ export default function Diario({ hoja, onClose }: { hoja?: boolean; onClose?: ()
     addEventListener("keydown", k);
     return () => removeEventListener("keydown", k);
   }, [hoja, onClose]);
-  if (!hoja && (now.getHours() < HORA_DIARIO || (yaEscrito && !estado))) return null;
+  /* Con el recordatorio del diario apagado (Avisos), la tarjeta de la noche tampoco sale en Hoy */
+  if (!hoja && (!leerAvisos(perfil.avisos).diario.on || now.getHours() < HORA_DIARIO || (yaEscrito && !estado))) return null;
   const id = hoja ? "dia-in-hoja" : "dia-in";
 
   const d = pd(hoy);

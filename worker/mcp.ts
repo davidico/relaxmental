@@ -244,7 +244,7 @@ const HERRAMIENTAS: Herramienta[] = [
         habitos: habitos.map((h) => ({ id: h.id, nombre: h.name, hecho: !!h.hechos?.[fecha], cantidad: h.cantidades?.[fecha] })),
         pendientes_sin_fecha: tareas.filter((t) => !t.due && !t.done).length,
         modo: perfil.flexible ? "flexible" : "fijo",
-        flexible: flexibleDe(fecha, bloques, tareas, habitos, perfil),
+        ...(perfil.flexible ? { flexible: flexibleDe(fecha, bloques, tareas, habitos, perfil) } : {}),
       };
     },
   },

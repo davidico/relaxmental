@@ -32,8 +32,8 @@ import { armarPlantilla } from "@/lib/imagen";
 import VoiceButton from "@/components/VoiceButton";
 
 export default function Hoy() {
-  const { eventos, planFor, perfil, savePerfil } = useData();
-  /* Horario flexible: el día en mañana, tarde y noche, sin horas (DiaFlexible) */
+  const { eventos, planFor, perfil } = useData();
+  /* Horario flexible (DiaFlexible): escondido, sin botón para encenderlo (a David no le gustó); solo sale si perfil/flexible está puesto */
   const flexible = !!(perfil.flexible as { on?: boolean } | null | undefined)?.on;
   const now = useNow();
   const wide = useWide();
@@ -123,10 +123,6 @@ export default function Hoy() {
       ) : (
       <div className="hy-grid">
         <div className="hy-col">
-          <div className="rd-chips hy-modo" role="group" aria-label="Tipo de horario">
-            <button type="button" aria-pressed={!flexible} onClick={() => savePerfil("flexible", null)}>Horario fijo</button>
-            <button type="button" aria-pressed={flexible} onClick={() => savePerfil("flexible", { on: true })}>Horario flexible</button>
-          </div>
           <Diccion dia={dia} />
           {esHoy && <Atrasadas day={t} />}
           {flexible ? (
