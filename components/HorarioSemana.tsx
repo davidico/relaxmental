@@ -39,13 +39,6 @@ export default function HorarioSemana() {
       </div>
       <div className="sem-ia">
         <p className="sub">{nLab ? `${nLab} día${nLab === 1 ? "" : "s"} con compromisos` : "Sin compromisos esta semana"}</p>
-        {/* La IA organiza esta semana partiendo de tu semana tipo (solo las semanas que no han pasado) */}
-        {mode === "cloud" && !offline && addD(mon, 6) >= t && (
-          <button className="btn ghost sm sem-ia-btn" onClick={() => setArmando(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4l1.7 4.6a2 2 0 0 0 1.2 1.2L18.5 11.5l-4.6 1.7a2 2 0 0 0-1.2 1.2L11 19l-1.7-4.6a2 2 0 0 0-1.2-1.2L3.5 11.5l4.6-1.7a2 2 0 0 0 1.2-1.2zM18.5 3.5v3M17 5h3" /></svg>
-            Armar mi semana con IA
-          </button>
-        )}
       </div>
       <div className="weekgrid">
         {days.map((x) => {

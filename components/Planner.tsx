@@ -1,12 +1,9 @@
 "use client";
 
-import CuandoPendientes from "./CuandoPendientes";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import TaskSheet from "./TaskSheet";
-import { ResumenGuardado } from "./ResumenSemana";
-import { ElegirPlan, HorasDias, PorMetas, ResumenMetas, useMetasSemana, type ModoSemana } from "./PlanearSemana";
-import { newId, useData } from "@/lib/data";
+import { useData } from "@/lib/data";
 import { DOW, pd } from "@/lib/dates";
 import { esMeta, type Tarea } from "@/lib/types";
 import { borrarTarea } from "@/lib/deshacer";
@@ -40,19 +37,9 @@ export function leerHora(texto: string): { title: string; hora?: string; fin?: s
 }
 
 export default function Planner({ days, hoy }: { days: string[]; hoy: string }) {
-  const { tareas, perfil, savePerfil } = useData();
-  const lunes = days[0];
-  /* Cómo se planeó cada semana: si aún no se eligió y no hay metas, primero se elige (por metas o por días) */
-  const semanas = (perfil.semanas ?? {}) as Record<string, { modo: ModoSemana | null }>;
-  const guardado = semanas[lunes];
-  const { metas: metasSem } = useMetasSemana(lunes);
-  const hayMetas = metasSem.length > 0 || tareas.some((t) => esMeta(t) && days.includes(t.due));
-  const pasada = days[6] < hoy;
-  const modo: ModoSemana | null = guardado ? guardado.modo : hayMetas || pasada ? "dias" : null;
-  const poner = (m: ModoSemana | null) => savePerfil("semanas", { ...semanas, [lunes]: { modo: m } });
-  const [escribiendoMetas, setEscribiendoMetas] = useState(false);
-  useEffect(() => setEscribiendoMetas(false), [lunes]);
-
+  const { tareas } = useData();
+  /* La semana se planea con Claude (en claude.ai, con el conector): aquí no hay pasos ni propuestas de la IA.
+     Lo de trabajo va en otro sitio: el Planner solo enseña lo personal */
   const pendientes = tareas.filter((x) => !x.done && !x.due).sort(orden);
   const [verPend, setVerPend] = useState(false);
   /* En pantallas anchas (dos columnas) Pendientes está siempre abierto */
@@ -65,13 +52,8 @@ export default function Planner({ days, hoy }: { days: string[]; hoy: string }) 
     return () => m.removeEventListener("change", on);
   }, []);
 
-  if (escribiendoMetas) return <><ResumenGuardado lunes={lunes} abierto /><PorMetas lunes={lunes} onListo={() => { poner("metas"); setEscribiendoMetas(false); }} onVolver={() => setEscribiendoMetas(false)} /></>;
-  if (!modo) return <><ResumenGuardado lunes={lunes} abierto /><ElegirPlan onMetas={() => setEscribiendoMetas(true)} onDias={() => poner("dias")} /></>;
-
   return (
     <>
-      {!pasada && <ResumenGuardado lunes={lunes} />}
-      {!pasada && (modo === "metas" ? <ResumenMetas lunes={lunes} onCambiar={() => setEscribiendoMetas(true)} onOtra={() => poner(null)} /> : <HorasDias days={days} onOtra={() => poner(null)} />)}
       <div className="pl">
         {/* Pendientes va primero: en el móvil plegado arriba; en pantallas anchas, fijo a la derecha */}
         <section className={`pl-pend${ancho || verPend ? " abierto" : ""}`} aria-labelledby="pl-pend-h">
@@ -89,7 +71,6 @@ export default function Planner({ days, hoy }: { days: string[]; hoy: string }) 
           {(ancho || verPend) && (
             <div id="pl-pend-cuerpo">
               <p className="pl-nota">Tareas sin día fijo. Ábrelas para pasarlas a un día.</p>
-              <CuandoPendientes pendientes={pendientes} />
               <Lista titulo="" tipo="tarea" lado="personal" due="" items={pendientes} days={days} />
             </div>
           )}
@@ -107,14 +88,15 @@ export default function Planner({ days, hoy }: { days: string[]; hoy: string }) 
                   {`${DOW[f.getDay()]} ${f.getDate()}${d === hoy ? " · Hoy" : pasado ? " · Ya pasó" : ""}`}
                   {vacio && <span className="pl-cab-n"> · nada</span>}
                 </h2>
-                {/* Como en un planner de papel: dentro de cada día, primero Trabajo y luego Personal */}
+                {/* Como en un planner de papel; la parte de Trabajo está escondida (David la lleva en otro sitio) */}
                 {!vacio &&
                   (["trabajo", "personal"] as Lado[]).map((l) => {
                     const xs = deDia.filter((x) => ladoDe(x) === l);
+                    if (l === "trabajo") return null;
                     if (pasado && !xs.length) return null;
                     return (
                       <div key={l} className="pl-sec" data-lado={l}>
-                        <Lista titulo={l === "trabajo" ? "Trabajo" : "Personal"} tipo="meta" lado={l} due={d} items={xs} days={days} soloVer={pasado} />
+                        <Lista titulo="" tipo="meta" lado={l} due={d} items={xs} days={days} soloVer={pasado} />
                       </div>
                     );
                   })}

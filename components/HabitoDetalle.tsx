@@ -37,14 +37,7 @@ export function CamposHabito({
         <TextoCrece id={`${idp}-n`} className="campo1" required autoFocus autoComplete="off" enterKeyHint="done" placeholder={v.tipo === "dejar" ? "Ej.: Redes sociales…" : v.tipo === "medible" ? "Ej.: Correr…" : "Ej.: Leer un capítulo…"} value={v.name} onTexto={(name) => onChange({ name })} />
       </div>
       )}
-      <div className="hf-campo">
-        <label htmlFor={`${idp}-t`}>Tipo</label>
-        <select id={`${idp}-t`} value={v.tipo} onChange={(e) => onChange({ tipo: e.target.value as TipoHabito })}>
-          <option value="marca">De marca: lo hice o no</option>
-          <option value="medible">Medible: con cantidad (km, páginas…)</option>
-          <option value="dejar">Para dejar: marco los días que lo logro</option>
-        </select>
-      </div>
+      {/* Sin elegir tipo: los hábitos nuevos son de marcar (David quiere lo simple); los medibles y «para dejar» que ya existían siguen igual */}
       {/* Cuándo prefiere hacerlo y cuántos días por semana (un mal hábito para dejar es de todos los días) */}
       {v.tipo !== "dejar" && (
         <>

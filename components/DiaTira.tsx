@@ -17,12 +17,18 @@ import { habitoDeMomento, habitoDeTarea } from "@/lib/habits";
 import type { Tarea } from "@/lib/types";
 import AvisoDespertar from "./AvisoDespertar";
 import Diario from "./Diario";
+import FichaDiccion from "./FichaDiccion";
+import { esDiccion } from "@/lib/flexible";
+import type { Habito } from "@/lib/types";
 
 const dur = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ""}`);
 const libre = (min: number) => `${dur(min)} ${min === 1 || min === 60 ? "libre" : "libres"}`;
 const aHora = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 /** Cómo se guarda que un bloque del horario está hecho: por su hora de inicio y su nombre */
 const clave = (b: Bloque) => `${b.s}|${b.t}`;
+/** Un enlace escrito en la descripción de un momento (solo http/https) */
+const enlaceEn = (t?: string) => t?.match(/https?:\/\/[^\s)]+/)?.[0];
+const sinEnlace = (t?: string) => (t ?? "").replace(/https?:\/\/[^\s)]+/g, "").replace(/\s+/g, " ").trim();
 /** Alto de la cápsula según lo que dura la actividad (44 px lo más corto, 132 px lo más largo) */
 const alto = (min: number) => Math.round(Math.min(132, 44 + Math.max(0, min - 15) * 0.5));
 
@@ -40,6 +46,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
   const { perfil, savePerfil, tareas, save, hoy, planFor, habitos } = useData();
   const [aviso, setAviso] = useState<{ fecha: string; hora: string; cuando: string; pasado?: boolean } | null>(null);
   const [diario, setDiario] = useState(false);
+  const [ficha, setFicha] = useState<Habito | null>(null);
   const [anadir, setAnadir] = useState<{ hora: string; dentro: { clave: string; nombre: string }[]; inicial: number } | null>(null);
   /* Tocar el nombre de algo lo abre para cambiarlo ahí mismo: un momento del horario o una tarea */
   const [cambiar, setCambiar] = useState<{ bloque?: Bloque; tarea?: Tarea } | null>(null);
@@ -81,7 +88,9 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
     const b = bloqueDeSub(x.momento, blocks);
     if (b) subs.set(b, [...(subs.get(b) ?? []), x]);
   }
-  const nHechos = blocks.filter(estaHecho).length;
+  /* Solo llevan círculo de hecho las tareas y lo que cuenta como hábito (lo pidió David) */
+  const conCheck = blocks.filter((b) => b.tarea || habitoDe(b));
+  const nHechos = conCheck.filter(estaHecho).length;
   const esHoy = minuto >= 0 && minuto < 1440;
   const cuando = esHoy ? "hoy" : dia === addD(hoy, 1) ? "mañana" : "ese día";
   /* Qué es cada actividad: por las palabras de su nombre y, si no se reconoce, lo que dijo la IA */
@@ -95,6 +104,12 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
   /** Lo que abre el ícono de un bloque, si abre algo */
   const accionDe = (b: Bloque, paso: boolean): { label: string; pista: string; run: () => void } | null => {
     const k = tipo(b);
+    /* Un hábito abre lo suyo: la ficha de dicción, o su enlace (video, PDF, la Biblia…); un momento con un enlace en su
+       descripción (como la iglesia) lo abre también. Siempre, no solo cuando llega su hora */
+    const h = b.tarea ? undefined : habitoDe(b);
+    if (h && esDiccion(h.name)) return { label: `Ver tu ficha de ${h.name}`, pista: "Toca el ícono para ver tu ficha", run: () => setFicha(h) };
+    const url = h?.enlace ?? enlaceEn(b.sub);
+    if (url) return { label: `Abrir: ${b.t}`, pista: "Toca el ícono para abrir", run: () => open(url, "_blank", "noopener") };
     /* El contador, el diario y el temporizador se ofrecen cuando llega su momento (hoy, desde su hora), no antes */
     const llego = esHoy && toMin(b.s) <= minuto;
     if (llego && k === "ejercicio")
@@ -160,7 +175,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
     <section className="hy-sec lt-sec" aria-labelledby="lt-h">
       <div className="hy-sechead">
         <h2 id="lt-h" className="hy-h">{esHoy ? "Tu día" : "Ese día"}</h2>
-        {blocks.length > 0 && <span className="hy-count">{nHechos} de {blocks.length}</span>}
+        {conCheck.length > 0 && <span className="hy-count">{nHechos} de {conCheck.length}</span>}
         <button type="button" className="lt-editar" onClick={onEditar} aria-label={esHoy ? "Editar todo el día de hoy" : "Editar todo ese día"}>Editar todo</button>
       </div>
       {blocks.length ? (
@@ -193,13 +208,13 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
                     <span className="lt-t">{b.t}</span>
                     <span className="lt-s">
                       {ahora ? `Ahora, hasta las ${b.e}` : largo > 45 ? `${b.s} a ${b.e}, ${dur(largo)}` : dur(largo)}
-                      {b.sub ? ` · ${b.sub}` : ""}
+                      {sinEnlace(b.sub) ? ` · ${sinEnlace(b.sub)}` : ""}
                       {habitoDe(b) ? ` · Hábito` : ""}
                     </span>
                   </button>
                   {accion && <span className="lt-s lt-pista">{accion.pista}</span>}
                 </span>
-                <input type="checkbox" className="hy-check" id={id} checked={hecho} onChange={() => marcar(b)} aria-label={`Hecho: ${b.t}`} />
+                {(b.tarea || habitoDe(b)) && <input type="checkbox" className="hy-check" id={id} checked={hecho} onChange={() => marcar(b)} aria-label={`Hecho: ${b.t}`} />}
                 {subs.has(b) && (
                   <ul className="lt-subs" aria-label={`Subtareas de ${b.t}`}>
                     {subs.get(b)!.map((x) => (
@@ -249,6 +264,7 @@ export function Tira({ dia, blocks, minuto, onEditar, onEntreno }: { dia: string
       )}
       {aviso && <AvisoDespertar fecha={aviso.fecha} hora={aviso.hora} cuando={aviso.cuando} pasado={aviso.pasado} onClose={() => setAviso(null)} />}
       {diario && <Diario hoja onClose={() => setDiario(false)} />}
+      {ficha && <FichaDiccion dia={dia} habito={ficha} onClose={() => setFicha(null)} />}
       {cambiar?.bloque && <MomentoSheet dia={dia} bloque={cambiar.bloque} onClose={() => setCambiar(null)} />}
       {cambiar?.tarea && <TaskSheet editar={cambiar.tarea} onClose={() => setCambiar(null)} />}
       {anadir && <AnadirAqui dia={dia} hora={anadir.hora} dentro={anadir.dentro} inicial={anadir.inicial} onClose={() => setAnadir(null)} />}

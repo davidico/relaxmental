@@ -85,12 +85,7 @@ export default function QuickTask({ enPagina = false }: { enPagina?: boolean }) 
           {menu && <div className="dial-backdrop" onClick={() => setMenu(false)} />}
           {menu && (
             <div className="dial" role="menu">
-              <button role="menuitem" onClick={() => { setModoPregunta("dia"); open("ask"); }}>
-                <span className="dial-ico" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1-4.2A8 8 0 1 1 20 12z" /></svg>
-                </span>{" "}
-                Preguntar a la IA
-              </button>
+              {/* «Pregúntale a la IA» solo está en el Cerebro (la estrellita de la búsqueda): el resto se habla con Claude */}
               <button role="menuitem" onClick={() => open("entreno")}>
                 <span className="dial-ico" aria-hidden="true">▶</span> Entrenar
               </button>

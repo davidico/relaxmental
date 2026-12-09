@@ -1,7 +1,11 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "12.3";
+export const VERSION = "12.4";
 export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "Más simple: la semana la planeas con Claude en su chat (con el conector). Se quitan las ayudas de la IA del Planner, de Hoy, de Pendientes y del botón +. «Pregúntale a la IA» sigue en el Cerebro (la estrellita del buscador)",
+  "El Planner ya no enseña lo de trabajo: solo lo personal. En Hoy, el trabajo sigue en tu día, sin círculo de marcar",
+  "En Hoy solo llevan círculo de marcar tus hábitos y tus tareas. Tocar el ícono de un hábito te lleva a hacerlo: su enlace (video, PDF, la Biblia…) o, en Dicción, la ficha del día",
+  "Hábitos más simples: al crearlos ya no se elige tipo (todos son de marcar)",
   "Se quita el horario flexible: Hoy vuelve a ser solo tu horario de siempre",
   "Si apagas el recordatorio del diario (en Avisos), la app tampoco te pregunta por el diario en Hoy por la noche",
   "Claude (en claude.ai) ya ve y maneja tu horario flexible: qué hay en tu mañana, tarde y noche, lo pasa de una parte a otra, lo marca hecho y te crea tareas en la parte del día que le digas. Al marcar algo que cuenta como hábito, el hábito también se marca, igual que en la app",
