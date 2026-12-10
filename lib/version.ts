@@ -1,7 +1,8 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "12.9";
+export const VERSION = "12.10";
 export const VERSION_FECHA = "9 de diciembre de 2026";
 export const NOVEDADES = [
+  "En Perfil › Avisos, «Enviar aviso de prueba»: comprueba en ese mismo dispositivo (teléfono o Mac) que los avisos te llegan",
   "Hoy vuelve a ser como antes: el cuadro dorado va en el momento que toca y no se mueve al deslizar (se quitan la rueda y «Volver a ahora»)",
   "Hoy gira como una rueda de verdad: tu día va en su propia caja que llena la pantalla, el cuadro dorado se queda fijo en la mitad y toma el tamaño de lo que tiene dentro, y cada momento se acomoda solo al soltar. Si te alejas, «Volver a ahora» te devuelve a lo que toca",
   "En Hoy, el cuadro dorado es una ventana fija en la mitad de la pantalla: al deslizar, tu día pasa por detrás como una rueda y lo que queda dentro se acomoda solo",

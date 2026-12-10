@@ -12,7 +12,7 @@ import HoraInput from "./HoraInput";
  */
 export default function Avisos() {
   const { perfil, savePerfil } = useData();
-  const { st, activar } = usePush();
+  const { st, msg, activar } = usePush();
   const cfg = leerAvisos(perfil.avisos);
   const poner = (k: keyof Cfg, p: Partial<Cfg["habitos"]>) => savePerfil("avisos", { ...cfg, [k]: { ...cfg[k], ...p } });
   const FILAS: { k: keyof Cfg; titulo: string; txt: string; cuando?: string }[] = [
@@ -36,6 +36,13 @@ export default function Avisos() {
           {st !== "denied" && (
             <button className="btn" onClick={activar} disabled={st === "working"}>{st === "working" ? "Activando…" : "Activar avisos aquí"}</button>
           )}
+        </div>
+      )}
+
+      {st === "on" && (
+        <div className="card pad av-activar" role="status">
+          <p>{msg || "Los avisos están activados en este dispositivo. Si no te llegan, pruébalo aquí."}</p>
+          <button className="btn" onClick={activar}>Enviar aviso de prueba</button>
         </div>
       )}
 
