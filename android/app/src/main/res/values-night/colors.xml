@@ -1,0 +1,10 @@
+<resources>
+    <color name="fondo">#1E1F21</color>
+    <color name="borde">#34363A</color>
+    <color name="tinta">#F1F1F2</color>
+    <color name="gris">#A3A4A6</color>
+    <color name="acento">#9CCBCC</color>
+    <color name="oro_fondo">#3A3220</color>
+    <color name="oro_borde">#C9A646</color>
+    <color name="oro_texto">#E8CF85</color>
+</resources>

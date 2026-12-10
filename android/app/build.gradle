@@ -1,0 +1,34 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "dev.davidcueva.misemana"
+    compileSdk 35
+    defaultConfig {
+        applicationId "dev.davidcueva.misemana.widget"
+        minSdk 26
+        targetSdk 35
+        // GitHub pone el número de la ejecución: cada APK nuevo se instala encima del anterior
+        versionCode Integer.parseInt(System.getenv("GITHUB_RUN_NUMBER") ?: "1")
+        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+    }
+    signingConfigs {
+        // Llave fija para que las actualizaciones se instalen encima (sin desinstalar).
+        // Va en el repositorio a propósito: la app solo lee tu día con tu propia clave, no guarda secretos.
+        firma {
+            storeFile file("firma.jks")
+            storePassword "misemana"
+            keyAlias "misemana"
+            keyPassword "misemana"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.firma
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,38 @@
+# Construye el APK del widget de Android (carpeta android/) y lo publica como «release» de GitHub.
+# Enlace fijo para descargarlo: https://github.com/davidico/relaxmental/releases/latest/download/mi-semana-widget.apk
+name: APK del widget
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Construir
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Renombrar
+        run: cp android/app/build/outputs/apk/release/app-release.apk mi-semana-widget.apk
+      - name: Publicar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: widget-${{ github.run_number }}
+          name: Mi Semana widget ${{ github.run_number }}
+          body: "Descárgalo en el teléfono e instálalo encima del anterior."
+          files: mi-semana-widget.apk
+          make_latest: true

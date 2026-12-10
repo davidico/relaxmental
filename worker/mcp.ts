@@ -580,12 +580,36 @@ async function manejar(m: Rpc, d: Datos): Promise<unknown | null> {
   }
 }
 
+/** Lo que enseña el widget: los momentos de hoy y de mañana (hora, nombre y si está hecho) */
+async function widgetDe(d: Datos) {
+  const ahora = berlin();
+  const manana = new Date(`${ahora.fecha}T12:00:00Z`);
+  manana.setUTCDate(manana.getUTCDate() + 1);
+  const fechas = [ahora.fecha, manana.toISOString().slice(0, 10)];
+  const [perfil, tareas, ...dias] = await Promise.all([d.perfil(), d.todas<Tarea>("tareas"), ...fechas.map((f) => d.una<Bloque[]>("dias", f))]);
+  const out: Record<string, { s: string; e: string; t: string; hecho: boolean }[]> = {};
+  fechas.forEach((f, i) => {
+    const hechos = new Set(perfil.hechos[f] ?? []);
+    out[f] = planDe(f, { ...perfil, dias: Array.isArray(dias[i]) ? { [f]: dias[i] as Bloque[] } : {}, tareas }).map((b) => ({
+      s: b.s, e: b.e, t: b.t, hecho: b.tarea ? !!b.hecha : hechos.has(claveDe(b)),
+    }));
+  });
+  return { ahora: `${ahora.fecha} ${ahora.hora}`, dias: out };
+}
+
 const sha256 = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    /* El widget de Android (carpeta android/) lee aquí, con la misma clave, el día de hoy y el de mañana: solo lectura */
+    const w = url.pathname.match(/^\/widget\/([A-Za-z0-9_-]{20,100})\/?$/);
+    if (w) {
+      const { results } = await env.DB.prepare("SELECT user_email FROM claves WHERE hash = ?").bind(await sha256(w[1])).all<{ user_email: string }>();
+      if (!results[0]) return json({ error: "Este enlace ya no vale: crea uno nuevo en Mi Semana › Perfil › Conectar con Claude." }, 401);
+      return json(await widgetDe(new Datos(env.DB, results[0].user_email)));
+    }
     const m = url.pathname.match(/^\/mcp\/([A-Za-z0-9_-]{20,100})\/?$/);
     if (!m) return new Response("Mi Semana: conector para Claude. El enlace se crea en la app, en Perfil › Conectar con Claude.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
     const { results } = await env.DB.prepare("SELECT user_email FROM claves WHERE hash = ?").bind(await sha256(m[1])).all<{ user_email: string }>();
