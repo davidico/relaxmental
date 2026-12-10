@@ -1,11 +1,11 @@
 <resources>
-    <color name="fondo">#FFFFFF</color>
-    <color name="borde">#E4E5E7</color>
-    <color name="tinta">#1E1F21</color>
-    <color name="gris">#6D6E6F</color>
-    <color name="acento">#2F5D62</color>
-    <color name="oro_fondo">#FBF3DC</color>
-    <color name="oro_borde">#D9B44A</color>
-    <color name="oro_texto">#7A5C0C</color>
+    <!-- Diseño B: petróleo con dorado, los colores del logo (igual en claro y oscuro) -->
+    <color name="petroleo1">#234A4F</color>
+    <color name="petroleo2">#35696F</color>
+    <color name="tinta">#F7F5EA</color>
+    <color name="gris">#BCD3D2</color>
+    <color name="oro_fondo">#2EE9B93C</color>
+    <color name="oro_borde">#E9B93C</color>
+    <color name="oro_texto">#E9C768</color>
     <color name="icono_fondo">#2C5A5F</color>
 </resources>

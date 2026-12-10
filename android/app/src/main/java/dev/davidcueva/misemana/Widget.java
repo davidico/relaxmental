@@ -18,7 +18,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 /**
- * El widget: lo que toca ahora (en el cuadro dorado) y lo siguiente.
+ * El widget: la hora, el tiempo de Berlín, lo que toca ahora (en el cuadro dorado; al tocarlo abre su enlace) y lo siguiente.
  * Baja el día de hoy y el de mañana y cambia solo a la hora exacta de cada momento, sin internet.
  * Vuelve a bajarlo cada ~30 min, en cada cambio de momento si hace más de 10 min, y con ↻.
  */
@@ -90,11 +90,8 @@ public class Widget extends AppWidgetProvider {
         int m0 = ahora.getHour() * 60 + ahora.getMinute();
         int proximo = -1; // minuto del próximo cambio de hoy
 
-        String titulo = "Hoy";
-        String ahH, ahT, sgH = "", sgT = "";
-        boolean caja = true;
+        String ahH, ahT, sgH = "", sgT = "", url = "", temp = "", tempDia = "";
         if (Datos.clave(c).isEmpty()) {
-            titulo = "Mi Semana";
             ahH = "Falta conectar";
             ahT = "Toca aquí y pega tu enlace";
         } else if (Datos.json(c).isEmpty()) {
@@ -102,7 +99,13 @@ public class Widget extends AppWidgetProvider {
             ahT = "Toca ↻ para intentarlo otra vez";
         } else {
             try {
-                JSONObject dias = new JSONObject(Datos.json(c)).getJSONObject("dias");
+                JSONObject todo = new JSONObject(Datos.json(c));
+                JSONObject ti = todo.optJSONObject("tiempo");
+                if (ti != null) {
+                    temp = ti.optString("icono") + " " + ti.optInt("t") + "°";
+                    tempDia = "Berlín · " + ti.optInt("min") + "° / " + ti.optInt("max") + "°";
+                }
+                JSONObject dias = todo.getJSONObject("dias");
                 JSONArray b = dias.optJSONArray(hoy);
                 if (b == null) b = new JSONArray();
                 JSONObject actual = null, siguiente = null;
@@ -117,6 +120,7 @@ public class Widget extends AppWidgetProvider {
                 if (actual != null) {
                     ahH = "Ahora · hasta las " + actual.optString("e");
                     ahT = actual.optString("t") + (actual.optBoolean("hecho") ? "  ✓" : "");
+                    url = actual.optString("url");
                 } else if (siguiente != null) {
                     ahH = "Ahora · libre hasta las " + siguiente.optString("s");
                     ahT = "Rato libre";
@@ -140,22 +144,27 @@ public class Widget extends AppWidgetProvider {
                     ahT = "Toca ↻ para actualizar";
                     sgH = "";
                     sgT = "";
+                    url = "";
                 }
             } catch (Exception e) {
                 ahH = "No se pudo leer tu día";
                 ahT = "Toca ↻ para actualizar";
             }
-            if (!aviso.isEmpty()) titulo = "Hoy · " + aviso;
         }
 
-        v.setTextViewText(R.id.titulo, titulo);
+        /* Tocar el cuadro abre el enlace de lo que toca (su video, la Biblia…); si no tiene, la app */
+        Intent abrirCaja = url.startsWith("http") ? new Intent(Intent.ACTION_VIEW, Uri.parse(url)) : (Intent) abrir.clone();
+        abrirCaja.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setOnClickPendingIntent(R.id.caja, PendingIntent.getActivity(c, 3, abrirCaja, flags));
+
+        String sig = sgH.isEmpty() ? "" : sgH + " " + sgT;
+        if (!aviso.isEmpty() && !Datos.json(c).isEmpty()) sig = aviso;
+        v.setTextViewText(R.id.temp, temp);
+        v.setTextViewText(R.id.temp_dia, tempDia);
+        v.setViewVisibility(R.id.tiempo, temp.isEmpty() ? View.GONE : View.VISIBLE);
         v.setTextViewText(R.id.ahora_hora, ahH);
         v.setTextViewText(R.id.ahora_t, ahT);
-        v.setTextViewText(R.id.sig_hora, sgH);
-        v.setTextViewText(R.id.sig_t, sgT);
-        v.setViewVisibility(R.id.caja, caja ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.sig_hora, sgH.isEmpty() ? View.GONE : View.VISIBLE);
-        v.setViewVisibility(R.id.sig_t, sgT.isEmpty() ? View.GONE : View.VISIBLE);
+        v.setTextViewText(R.id.sig, sig);
         m.updateAppWidget(ids, v);
 
         // Próximo cambio: el siguiente inicio o fin de un momento, o justo después de medianoche

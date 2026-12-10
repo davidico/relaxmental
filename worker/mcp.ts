@@ -581,20 +581,39 @@ async function manejar(m: Rpc, d: Datos): Promise<unknown | null> {
 }
 
 /** Lo que enseña el widget: los momentos de hoy y de mañana (hora, nombre y si está hecho) */
+/** El tiempo de hoy en Berlín (Open-Meteo, sin clave); Cloudflare lo guarda 15 min */
+async function tiempoBerlin() {
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBerlin&forecast_days=1", { cf: { cacheTtl: 900, cacheEverything: true } } as RequestInit);
+    const j = (await r.json()) as { current: { temperature_2m: number; weather_code: number }; daily: { temperature_2m_max: number[]; temperature_2m_min: number[] } };
+    const c = j.current.weather_code;
+    const icono = c === 0 ? "☀" : c <= 2 ? "⛅" : c === 3 ? "☁" : c <= 48 ? "🌫" : c >= 95 ? "⛈" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "❄" : "🌧";
+    return { icono, t: Math.round(j.current.temperature_2m), min: Math.round(j.daily.temperature_2m_min[0]), max: Math.round(j.daily.temperature_2m_max[0]) };
+  } catch {
+    return null;
+  }
+}
+
 async function widgetDe(d: Datos) {
   const ahora = berlin();
   const manana = new Date(`${ahora.fecha}T12:00:00Z`);
   manana.setUTCDate(manana.getUTCDate() + 1);
   const fechas = [ahora.fecha, manana.toISOString().slice(0, 10)];
-  const [perfil, tareas, ...dias] = await Promise.all([d.perfil(), d.todas<Tarea>("tareas"), ...fechas.map((f) => d.una<Bloque[]>("dias", f))]);
-  const out: Record<string, { s: string; e: string; t: string; hecho: boolean }[]> = {};
+  const [perfil, tareas, habitos, tiempo, ...dias] = await Promise.all([d.perfil(), d.todas<Tarea>("tareas"), d.todas<Habito>("habitos"), tiempoBerlin(), ...fechas.map((f) => d.una<Bloque[]>("dias", f))]);
+  /* Lo que abre tocar el cuadro: el enlace de su hábito (video, la Biblia…) o uno escrito en su descripción, como en Hoy */
+  const urlDe = (b: Bloque) => {
+    const t = b.tarea ? tareas.find((x) => x.id === b.tarea) : undefined;
+    const h = b.tarea ? (t ? habitoDeTarea(t, habitos) : undefined) : habitoDeMomento(b.t, habitos, perfil.habitosMomento);
+    return h?.enlace ?? b.sub?.match(/https?:\/\/[^\s)]+/)?.[0] ?? "";
+  };
+  const out: Record<string, { s: string; e: string; t: string; hecho: boolean; url: string }[]> = {};
   fechas.forEach((f, i) => {
     const hechos = new Set(perfil.hechos[f] ?? []);
     out[f] = planDe(f, { ...perfil, dias: Array.isArray(dias[i]) ? { [f]: dias[i] as Bloque[] } : {}, tareas }).map((b) => ({
-      s: b.s, e: b.e, t: b.t, hecho: b.tarea ? !!b.hecha : hechos.has(claveDe(b)),
+      s: b.s, e: b.e, t: b.t, hecho: b.tarea ? !!b.hecha : hechos.has(claveDe(b)), url: urlDe(b),
     }));
   });
-  return { ahora: `${ahora.fecha} ${ahora.hora}`, dias: out };
+  return { ahora: `${ahora.fecha} ${ahora.hora}`, tiempo, dias: out };
 }
 
 const sha256 = async (s: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");

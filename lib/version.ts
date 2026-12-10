@@ -1,7 +1,8 @@
 /** Versión de Mi Semana. Súbela con cada entrega: 2.0, 2.1… 2.10, y después de la .10 pasa a la siguiente (3.0). */
-export const VERSION = "13.1";
-export const VERSION_FECHA = "9 de diciembre de 2026";
+export const VERSION = "13.2";
+export const VERSION_FECHA = "10 de diciembre de 2026";
 export const NOVEDADES = [
+  "Widget nuevo, en petróleo y dorado: la hora, el tiempo de Berlín (ahora, mínima y máxima), lo que toca y lo siguiente. Al tocar el cuadro dorado se abre el enlace de lo que toca (el video de Alemán, la Biblia…). Descárgalo otra vez para tenerlo",
   "Widget para Android: lo que toca ahora y lo siguiente en tu pantalla de inicio (se instala aparte, con tu enlace de «Conectar con Claude»)",
   "Los avisos suenan también en el Mac (Safari los dejaba en silencio)",
   "En Perfil › Avisos, «Enviar aviso de prueba»: comprueba en ese mismo dispositivo (teléfono o Mac) que los avisos te llegan",
