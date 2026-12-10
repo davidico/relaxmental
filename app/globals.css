@@ -2742,24 +2742,3 @@ a.hy-start,.hy-dic a.btn{text-decoration:none}
 .fx-mover{flex:none;align-self:center;width:132px;min-height:44px;font:inherit;font-size:15px;color:var(--muted);background-color:var(--surface);border:1px solid var(--line);border-radius:8px}
 .fx-mover:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .fx-vacio{margin:0;padding:var(--e2) 0}
-
-/* 12.8: hoy, el día es una rueda. La línea va en su propia caja (`.lt-rueda`) que llena la pantalla bajo «Tu día»;
-   el cuadro dorado (`.lt-ventana`) es una ventana fija en su mitad, detrás de las filas, y toma el alto de la fila que
-   tiene dentro. Al soltar, la fila más cercana se acomoda dentro (snap obligatorio). */
-.lt-marco{position:relative;--rueda-h:calc(100dvh - 44px - 76px - env(safe-area-inset-bottom,0px))}
-@media (min-width:900px){.lt-marco{--rueda-h:calc(100dvh - 140px)}}
-.lt-rueda{position:relative;z-index:1;height:var(--rueda-h);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.lt-rueda::-webkit-scrollbar{display:none}
-.lt-rueda:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:12px}
-.lt.lt-hoy{padding-block:calc(var(--rueda-h) / 2 - 40px)}
-.lt-hoy>.lt-f{scroll-snap-align:center;scroll-snap-stop:normal}
-.lt-ventana{position:absolute;z-index:0;left:-10px;right:-10px;top:calc(var(--rueda-h) / 2);height:112px;translate:0 -50%;border-radius:18px;background:var(--oro-bg);border:1.5px solid var(--oro-b);pointer-events:none;transition:height .22s cubic-bezier(.2,.8,.2,1)}
-@media (prefers-reduced-motion:reduce){.lt-ventana{transition:none}}
-/* La fila de «ahora» no lleva su propio cuadro: el dorado es la ventana */
-.lt-hoy .lt-f.ahora{background:none;border-color:transparent;margin-inline:0;padding-inline:0}
-.lt-hoy .lt-f.ahora .lt-dot{border-color:var(--surface);box-shadow:0 0 0 1px var(--primary)}
-/* Dentro de la rueda el dial gira con la rueda, no con la pantalla */
-@supports (animation-timeline: view()){.lt-hoy .lt-f{view-timeline-inset:0px 0px}}
-.lt-volver{position:absolute;z-index:2;left:50%;bottom:var(--e4);translate:-50% 0;min-height:44px;padding:0 var(--e4);border-radius:999px;border:1.5px solid var(--oro-b);background:var(--oro-bg);color:var(--oro-t);font:inherit;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgb(0 0 0 / .18);cursor:pointer;animation:lt-volver-in .2s ease-out}
-.lt-volver:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-@keyframes lt-volver-in{from{opacity:0;translate:-50% 8px}}
