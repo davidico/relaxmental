@@ -2,7 +2,7 @@
    - Páginas: primero la red; si falla, la copia guardada.
    - Archivos de la app (/_next, iconos): copia guardada y se actualiza en segundo plano.
    - Nunca toca /api ni el login de Cloudflare Access. */
-const CACHE = "mi-semana-v5";
+const CACHE = "mi-semana-v6";
 const SHELL = ["/hoy", "/semana", "/habitos", "/cerebro", "/tareas", "/perfil"];
 
 self.addEventListener("install", (e) => {
@@ -69,7 +69,9 @@ self.addEventListener("push", (e) => {
          (con el ícono normal, Android pinta un cuadro blanco) */
       badge: "/badge-96.png",
       /* Los avisos importantes (algo que se quedó sin hacer) vibran más y se quedan en pantalla hasta tocarlos */
-      ...(d.fuerte ? { vibrate: [300, 150, 300, 150, 600], requireInteraction: true, silent: false } : { vibrate: [200, 100, 200] }),
+      /* Con sonido siempre: Safari en el Mac solo suena si se le dice silent:false */
+      silent: false,
+      ...(d.fuerte ? { vibrate: [300, 150, 300, 150, 600], requireInteraction: true } : { vibrate: [200, 100, 200] }),
       data: { url: d.url || "/hoy" },
     }),
   );
